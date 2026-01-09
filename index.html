@@ -42,6 +42,20 @@
       font-size: 14px;
     }
 
+    .attempt-counter {
+      background-color: #f0f0f0;
+      padding: 10px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .attempt-counter span {
+      font-weight: bold;
+      color: #667eea;
+    }
+
     .input-group {
       margin-bottom: 20px;
     }
@@ -121,6 +135,10 @@
     <h1>숫자 맞히기 게임</h1>
     <p class="subtitle">1부터 100 사이의 숫자를 맞혀보세요!</p>
 
+    <div class="attempt-counter">
+      시도 횟수: <span id="attemptDisplay">0</span>번
+    </div>
+
     <div class="input-group">
       <input type="number" id="userInput" min="1" max="100" placeholder="숫자를 입력하세요">
     </div>
@@ -135,11 +153,13 @@
     // 1부터 100 사이의 랜덤 숫자 생성
     let computerNumber = Math.floor(Math.random() * 100) + 1;
     let gameOver = false;
+    let attemptCount = 0;
 
     const userInput = document.getElementById('userInput');
     const submitBtn = document.getElementById('submitBtn');
     const resetBtn = document.getElementById('resetBtn');
     const messageDiv = document.getElementById('message');
+    const attemptDisplay = document.getElementById('attemptDisplay');
 
     // 확인 버튼 클릭 이벤트
     submitBtn.addEventListener('click', checkNumber);
@@ -166,9 +186,13 @@
         return;
       }
 
+      // 시도 횟수 증가
+      attemptCount++;
+      attemptDisplay.textContent = attemptCount;
+
       // 정답 확인
       if (userNumber === computerNumber) {
-        showMessage('정답입니다!', 'success');
+        showMessage('축하합니다. ' + attemptCount + '번 만에 맞혔습니다!', 'success');
         gameOver = true;
         submitBtn.style.display = 'none';
         resetBtn.style.display = 'block';
@@ -196,6 +220,8 @@
     function resetGame() {
       computerNumber = Math.floor(Math.random() * 100) + 1;
       gameOver = false;
+      attemptCount = 0;
+      attemptDisplay.textContent = '0';
       userInput.value = '';
       userInput.disabled = false;
       messageDiv.textContent = '';
