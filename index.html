@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>숫자 맞히기 게임</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 15px;
+      font-size: 18px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      text-align: center;
+      transition: border-color 0.3s;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .message {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .message.success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .message.hint {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+
+    .message.error {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+
+    .reset-btn {
+      margin-top: 15px;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>숫자 맞히기 게임</h1>
+    <p class="subtitle">1부터 100 사이의 숫자를 맞혀보세요!</p>
+
+    <div class="input-group">
+      <input type="number" id="userInput" min="1" max="100" placeholder="숫자를 입력하세요">
+    </div>
+
+    <button id="submitBtn">확인</button>
+    <button id="resetBtn" class="reset-btn">다시 시작</button>
+
+    <div id="message" class="message"></div>
+  </div>
+
+  <script>
+    // 1부터 100 사이의 랜덤 숫자 생성
+    let computerNumber = Math.floor(Math.random() * 100) + 1;
+    let gameOver = false;
+
+    const userInput = document.getElementById('userInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const messageDiv = document.getElementById('message');
+
+    // 확인 버튼 클릭 이벤트
+    submitBtn.addEventListener('click', checkNumber);
+
+    // 엔터키로도 확인 가능
+    userInput.addEventListener('keypress', function(event) {
+      if (event.key === 'Enter') {
+        checkNumber();
+      }
+    });
+
+    // 다시 시작 버튼 클릭 이벤트
+    resetBtn.addEventListener('click', resetGame);
+
+    // 숫자 확인 함수
+    function checkNumber() {
+      if (gameOver) return;
+
+      const userNumber = parseInt(userInput.value);
+
+      // 입력값 검증
+      if (isNaN(userNumber) || userNumber < 1 || userNumber > 100) {
+        showMessage('1부터 100 사이의 숫자를 입력해주세요!', 'error');
+        return;
+      }
+
+      // 정답 확인
+      if (userNumber === computerNumber) {
+        showMessage('정답입니다!', 'success');
+        gameOver = true;
+        submitBtn.style.display = 'none';
+        resetBtn.style.display = 'block';
+        userInput.disabled = true;
+      } else if (userNumber < computerNumber) {
+        // 컴퓨터 숫자가 더 크면
+        showMessage('더 큰 숫자입니다', 'hint');
+        userInput.value = '';
+        userInput.focus();
+      } else {
+        // 컴퓨터 숫자가 더 작으면
+        showMessage('더 작은 숫자입니다', 'hint');
+        userInput.value = '';
+        userInput.focus();
+      }
+    }
+
+    // 메시지 표시 함수
+    function showMessage(text, type) {
+      messageDiv.textContent = text;
+      messageDiv.className = 'message ' + type;
+    }
+
+    // 게임 리셋 함수
+    function resetGame() {
+      computerNumber = Math.floor(Math.random() * 100) + 1;
+      gameOver = false;
+      userInput.value = '';
+      userInput.disabled = false;
+      messageDiv.textContent = '';
+      messageDiv.className = 'message';
+      submitBtn.style.display = 'block';
+      resetBtn.style.display = 'none';
+      userInput.focus();
+    }
+
+    // 페이지 로드 시 입력창에 포커스
+    userInput.focus();
+  </script>
+</body>
+</html>
